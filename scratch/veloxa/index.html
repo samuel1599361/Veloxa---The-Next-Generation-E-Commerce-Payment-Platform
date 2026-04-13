@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veloxa | Next-Gen Commerce</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              400: '#9f7aea', 
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              900: '#4c1d95'
+            },
+            dark: {
+              900: '#09090b',
+              800: '#18181b',
+              700: '#27272a'
+            }
+          },
+          animation: {
+            'blob': 'blob 7s infinite',
+          },
+          keyframes: {
+            blob: {
+              '0%': { transform: 'translate(0px, 0px) scale(1)' },
+              '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+              '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+              '100%': { transform: 'translate(0px, 0px) scale(1)' }
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Custom CSS for glassmorphism and tweaks -->
+  <style>
+    body {
+      background-color: #09090b;
+      color: #fafafa;
+    }
+    .glass {
+      background: rgba(24, 24, 27, 0.6);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .text-gradient {
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-image: linear-gradient(to right, #8b5cf6, #38bdf8);
+    }
+    
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #09090b; }
+    ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+  </style>
+
+  <!-- React & Babel CDNs -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="antialiased selection:bg-brand-500 selection:text-white">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    // --- Icons ---
+    const IconLogo = () => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-white">
+        <path d="M12 2L2 22h20L12 2z" fill="currentColor"/>
+      </svg>
+    );
+    const IconArrowRight = () => (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+        <polyline points="12 5 19 12 12 19"></polyline>
+      </svg>
+    );
+    const IconActivity = () => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+      </svg>
+    );
+    const IconCreditCard = () => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+        <line x1="1" y1="10" x2="23" y2="10"></line>
+      </svg>
+    );
+    const IconGlobe = () => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      </svg>
+    );
+    const IconShield = () => (
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+    );
+
+    // --- Components ---
+
+    function LandingPage({ setView }) {
+      return (
+        <div className="min-h-screen relative overflow-hidden flex flex-col">
+          {/* Back glows */}
+          <div className="absolute top-0 left-1/4 w-96 h-96 bg-brand-500/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob"></div>
+          <div className="absolute top-20 right-1/4 w-96 h-96 bg-cyan-500/20 rounded-full mix-blend-screen filter blur-[100px] animate-blob" style={{ animationDelay: '2s' }}></div>
+          
+          <nav className="relative z-10 flex justify-between items-center px-6 py-6 md:px-12 max-w-7xl mx-auto w-full">
+            <div className="font-bold text-2xl tracking-tight flex items-center gap-2 text-white">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-brand-500/30">
+                <IconLogo />
+              </div>
+              Veloxa
+            </div>
+            <div className="hidden md:flex space-x-8 text-sm font-medium text-zinc-400">
+              <a href="#" className="hover:text-white transition">Features</a>
+              <a href="#" className="hover:text-white transition">Developers</a>
+              <a href="#" className="hover:text-white transition">Pricing</a>
+              <a href="#" className="hover:text-white transition">Company</a>
+            </div>
+            <div className="flex items-center gap-4">
+              <button className="text-sm font-medium text-zinc-300 hover:text-white transition hidden sm:block">Sign In</button>
+              <button onClick={() => setView('dashboard')} className="glass text-white px-5 py-2.5 rounded-full text-sm font-medium hover:bg-white/10 transition flex items-center gap-2">
+                Merchant Dashboard <IconArrowRight />
+              </button>
+            </div>
+          </nav>
+
+          <main className="relative z-10 flex-grow flex flex-col items-center justify-center px-6 py-20 text-center">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass text-brand-400 text-xs font-medium mb-8">
+              <span className="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
+              Veloxa v2.0 AI Engine is live
+            </div>
+            <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight mb-8 leading-tight max-w-4xl">
+              Intelligent commerce <br className="hidden md:block" />
+              infrastructure for <span className="text-gradient">the world.</span>
+            </h1>
+            <p className="text-lg md:text-xl text-zinc-400 mb-10 max-w-2xl">
+              Combine online store management, ultra-fast global payments, and smart AI fraud detection into one seamless platform. Built for speed, scale, and modern UX.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 w-full justify-center">
+              <button onClick={() => setView('dashboard')} className="bg-brand-600 hover:bg-brand-500 text-white px-8 py-3.5 rounded-full font-medium flex items-center justify-center gap-2 transition shadow-[0_0_30px_rgba(124,58,237,0.4)] hover:shadow-[0_0_45px_rgba(124,58,237,0.6)]">
+                Start Processing
+                <IconArrowRight />
+              </button>
+              <button className="glass hover:bg-white/5 text-white px-8 py-3.5 rounded-full font-medium transition cursor-pointer">
+                Explore APIs
+              </button>
+            </div>
+
+            {/* Feature Cards Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-24 max-w-6xl w-full text-left">
+              <div className="glass p-8 rounded-2xl">
+                <div className="w-12 h-12 rounded-xl bg-brand-500/10 flex items-center justify-center text-brand-400 mb-6">
+                  <IconActivity />
+                </div>
+                <h3 className="text-xl font-semibold mb-3">Ultra-Fast Checkout</h3>
+                <p className="text-zinc-400 text-sm leading-relaxed">
+                  Sub-2 second checkouts with 1-click tokenized cards and biometric authentication. Reduce cart abandonment instantly.
+                </p>
+              </div>
+              <div className="glass p-8 rounded-2xl">
+                <div className="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-400 mb-6">
+                  <IconShield />
+                </div>
+                <h3 className="text-xl font-semibold mb-3">AI Fraud Detection</h3>
+                <p className="text-zinc-400 text-sm leading-relaxed">
+                  Smart anomaly detection flagging suspicious IP activity and unusual purchasing patterns in real-time.
+                </p>
+              </div>
+              <div className="glass p-8 rounded-2xl">
+                <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 mb-6">
+                  <IconGlobe />
+                </div>
+                <h3 className="text-xl font-semibold mb-3">Smart Gateway Failover</h3>
+                <p className="text-zinc-400 text-sm leading-relaxed">
+                  Never lose a sale. If primary payment processor goes down, Veloxa instantly reroutes to an active fallback.
+                </p>
+              </div>
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    function Dashboard({ setView }) {
+      return (
+        <div className="min-h-screen bg-dark-900 flex text-white font-sans">
+          {/* Sidebar */}
+          <aside className="w-64 glass border-r border-zinc-800/50 hidden md:flex flex-col">
+            <div className="p-6">
+              <div className="font-bold text-xl tracking-tight flex items-center gap-2 cursor-pointer" onClick={() => setView('landing')}>
+                <div className="w-6 h-6 rounded-md bg-gradient-to-tr from-brand-500 to-indigo-500 flex items-center justify-center">
+                  <IconLogo />
+                </div>
+                Veloxa
+              </div>
+            </div>
+            <nav className="flex-1 px-4 space-y-2 mt-4">
+              <a href="#" className="flex items-center gap-3 bg-white/10 text-white px-4 py-2.5 rounded-lg text-sm font-medium">
+                <IconActivity /> Overview
+              </a>
+              <a href="#" className="flex items-center gap-3 text-zinc-400 hover:text-white hover:bg-white/5 px-4 py-2.5 rounded-lg text-sm font-medium transition">
+                <IconCreditCard /> Payments
+              </a>
+              <a href="#" className="flex items-center gap-3 text-zinc-400 hover:text-white hover:bg-white/5 px-4 py-2.5 rounded-lg text-sm font-medium transition">
+                <IconGlobe /> Customers
+              </a>
+              <a href="#" className="flex items-center gap-3 text-zinc-400 hover:text-white hover:bg-white/5 px-4 py-2.5 rounded-lg text-sm font-medium transition">
+                <IconShield /> Fraud & Risk
+              </a>
+            </nav>
+            <div className="p-4 border-t border-zinc-800">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-xs font-bold">
+                  JS
+                </div>
+                <div>
+                  <div className="text-sm font-medium">Acme Corp</div>
+                  <div className="text-xs text-zinc-500">Live Mode</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+
+          {/* Main Content */}
+          <main className="flex-1 flex flex-col h-screen overflow-hidden">
+            {/* Header */}
+            <header className="h-16 border-b border-zinc-800 flex items-center justify-between px-8 bg-dark-900/50 backdrop-blur-md">
+              <h2 className="text-lg font-medium">Overview</h2>
+              <div className="flex items-center gap-4">
+                <span className="flex items-center gap-2 text-xs font-medium text-emerald-400 bg-emerald-400/10 px-3 py-1.5 rounded-full">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  System Operational (Failover Active)
+                </span>
+                <button onClick={() => setView('landing')} className="text-sm text-zinc-400 hover:text-white px-3 border border-zinc-700 rounded-md py-1">Exit Prototype</button>
+              </div>
+            </header>
+
+            {/* Dashboard Content */}
+            <div className="flex-1 overflow-auto p-8">
+              <div className="max-w-6xl mx-auto space-y-8">
+                
+                {/* Stats Row */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                  <div className="glass p-6 rounded-2xl relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-brand-500/10 rounded-bl-full -mr-4 -mt-4 transition-transform group-hover:scale-110"></div>
+                    <p className="text-sm text-zinc-400 mb-1">Today's Revenue</p>
+                    <h3 className="text-3xl font-semibold mb-2">$84,512.90</h3>
+                    <p className="text-xs text-emerald-400">+12.5% from yesterday</p>
+                  </div>
+                  <div className="glass p-6 rounded-2xl">
+                    <p className="text-sm text-zinc-400 mb-1">Total Volume</p>
+                    <h3 className="text-3xl font-semibold mb-2">1,204</h3>
+                    <p className="text-xs text-emerald-400">+8.1% from yesterday</p>
+                  </div>
+                  <div className="glass p-6 rounded-2xl">
+                    <p className="text-sm text-zinc-400 mb-1">Success Rate</p>
+                    <h3 className="text-3xl font-semibold mb-2">99.98%</h3>
+                    <p className="text-xs text-emerald-400">+0.05% from yesterday</p>
+                  </div>
+                  <div className="glass p-6 rounded-2xl border-brand-500/30 shadow-[0_0_15px_rgba(124,58,237,0.15)]">
+                    <p className="text-sm text-zinc-400 mb-1">AI Prevented Fraud</p>
+                    <h3 className="text-3xl font-semibold mb-2 text-brand-400">$12,450</h3>
+                    <p className="text-xs text-brand-400">42 attempts blocked</p>
+                  </div>
+                </div>
+
+                {/* Main Widgets */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                  {/* Chart area mock */}
+                  <div className="lg:col-span-2 glass p-6 rounded-2xl min-h-[300px] flex flex-col">
+                    <div className="flex justify-between items-center mb-6">
+                      <h3 className="font-medium text-lg">Revenue Chart</h3>
+                      <select className="bg-dark-800 border border-zinc-700 text-sm rounded-md px-3 py-1.5 focus:outline-none focus:border-brand-500">
+                        <option>Last 7 days</option>
+                        <option>Last 30 days</option>
+                      </select>
+                    </div>
+                    <div className="flex-1 flex items-end gap-3 pt-6">
+                      {[30, 45, 25, 60, 80, 50, 75, 90, 65, 85, 40, 70, 95, 60].map((h, i) => (
+                        <div key={i} className="flex-1 bg-gradient-to-t from-brand-600/80 to-cyan-400/80 rounded-t-sm hover:from-brand-500 hover:to-cyan-300 transition-all cursor-pointer relative group" style={{height: `${h}%`}}>
+                           <div className="opacity-0 group-hover:opacity-100 absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-xs px-2 py-1 rounded">
+                             ${(h * 100).toFixed(0)}
+                           </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Recent Transactions */}
+                  <div className="glass p-6 rounded-2xl flex flex-col">
+                    <h3 className="font-medium text-lg mb-6">Recent Payments (Live)</h3>
+                    <div className="space-y-4 flex-1">
+                      {[
+                        { amount: '$120.00', status: 'Succeeded', email: 'alex@example.com', time: '1s ago', color: 'text-emerald-400', bg: 'bg-emerald-400/10' },
+                        { amount: '$4,250.00', status: 'Succeeded', email: 'sarah.t@company.co', time: '14s ago', color: 'text-emerald-400', bg: 'bg-emerald-400/10' },
+                        { amount: '$99.99', status: 'Blocked (AI Rule)', email: 'unknown@proxy.net', time: '42s ago', color: 'text-rose-400', bg: 'bg-rose-400/10' },
+                        { amount: '$850.00', status: 'Rerouted (Failover)', email: 'm.scott@office.com', time: '2m ago', color: 'text-amber-400', bg: 'bg-amber-400/10' },
+                        { amount: '$14.99', status: 'Succeeded', email: 'jane.d@gmail.com', time: '5m ago', color: 'text-emerald-400', bg: 'bg-emerald-400/10' },
+                      ].map((tx, i) => (
+                        <div key={i} className="flex justify-between items-center py-2 border-b border-white/5 last:border-0">
+                          <div>
+                            <div className="font-medium text-sm">{tx.amount}</div>
+                            <div className="text-xs text-zinc-500">{tx.email}</div>
+                          </div>
+                          <div className="text-right">
+                            <div className={`text-xs px-2 py-0.5 rounded ${tx.bg} ${tx.color} inline-block mb-1`}>
+                              {tx.status}
+                            </div>
+                            <div className="text-[10px] text-zinc-600 block">{tx.time}</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                
+              </div>
+            </div>
+          </main>
+        </div>
+      );
+    }
+
+    function App() {
+      const [view, setView] = useState('landing');
+      return view === 'landing' ? <LandingPage setView={setView} /> : <Dashboard setView={setView} />;
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>

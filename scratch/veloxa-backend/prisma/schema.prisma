@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Merchant {
+  id              String         @id @default(uuid())
+  businessName    String
+  apiKeys         String[]       // Encrypted ciphertext
+  encryptionIv    String?        // Initialization Vector used for AES-GCM
+  keyId           String?        // KMS Key ID mapping to cloud HSM
+  kycTier         KycTier        @default(UNVERIFIED)
+  kycProfile      KycProfile?
+  wallets         Wallet[]       
+  transactions    Transaction[]
+  payouts         Payout[]
+  amlFlags        AmlFlag[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+enum KycTier {
+  UNVERIFIED
+  TIER_1
+  TIER_2
+  TIER_3
+  REJECTED
+  SUSPENDED
+}
+
+model KycProfile {
+  id              String         @id @default(uuid())
+  merchantId      String         @unique
+  merchant        Merchant       @relation(fields: [merchantId], references: [id])
+  legalName       String?
+  registrationNo  String?
+  taxId           String?
+  directors       Json?          // UBO details
+  documents       Json?          // Links to stored S3 documents
+  verifiedAt      DateTime?
+}
+
+model Wallet {
+  id              String         @id @default(uuid())
+  merchantId      String
+  merchant        Merchant       @relation(fields: [merchantId], references: [id])
+  currency        String         
+  balance         Decimal        @default(0.00) 
+  status          WalletStatus   @default(ACTIVE)
+  ledgerEntries   LedgerEntry[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+enum WalletStatus {
+  ACTIVE
+  FROZEN
+}
+
+model Transaction {
+  id              String         @id @default(uuid())
+  merchantId      String
+  merchant        Merchant       @relation(fields: [merchantId], references: [id])
+  amount          Decimal
+  currency        String
+  status          TxStatus       @default(PENDING)
+  gateway         String?        
+  customerEmail   String?
+  customerIp      String?
+  customerCountry String?
+  // PCI-DSS / PII Fields Encrypted at Rest
+  encryptedPanLast4 String?
+  pciEncryptionIv   String?
+  auditLogs       AuditLog[]
+  amlFlags        AmlFlag[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+enum TxStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REROUTED_FAILOVER
+  BLOCKED_COMPLIANCE
+}
+
+model AmlFlag {
+  id              String         @id @default(uuid())
+  transactionId   String?
+  transaction     Transaction?   @relation(fields: [transactionId], references: [id])
+  merchantId      String
+  merchant        Merchant       @relation(fields: [merchantId], references: [id])
+  reason          String         // e.g., "HIGH_VELOCITY", "GEO_MISMATCH"
+  severity        AmlSeverity
+  resolved        Boolean        @default(false)
+  resolvedBy      String?
+  createdAt       DateTime       @default(now())
+}
+
+enum AmlSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model LedgerEntry {
+  id              String         @id @default(uuid())
+  walletId        String
+  wallet          Wallet         @relation(fields: [walletId], references: [id])
+  type            EntryType      
+  amount          Decimal
+  referenceId     String         
+  balanceAfter    Decimal        
+  description     String?
+  createdAt       DateTime       @default(now())
+}
+
+enum EntryType {
+  CREDIT
+  DEBIT
+}
+
+model Payout {
+  id              String         @id @default(uuid())
+  merchantId      String
+  merchant        Merchant       @relation(fields: [merchantId], references: [id])
+  amount          Decimal
+  currency        String
+  status          PayoutStatus   @default(PROCESSING)
+  retryCount      Int            @default(0)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+enum PayoutStatus {
+  PROCESSING
+  COMPLETED
+  FAILED
+  RETRYING
+}
+
+model AuditLog {
+  id              String         @id @default(uuid())
+  transactionId   String?
+  transaction     Transaction?   @relation(fields: [transactionId], references: [id])
+  action          String         
+  details         Json?
+  actorId         String?        // 'SYSTEM' or Officer ID ensuring WORM tracking
+  createdAt       DateTime       @default(now())
+}
